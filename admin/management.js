@@ -2371,3 +2371,118 @@ async function deleteProduct(id) {
     say("#globalMessage", error.message);
   }
 }
+
+
+
+
+/* ========================================
+   LION SOFT CUSTOM AUTO UPDATE UI
+======================================== */
+
+const updateNotification = document.getElementById("updateNotification");
+const updateTitle = document.getElementById("updateTitle");
+const updateDescription = document.getElementById("updateDescription");
+
+const updateProgressSection = document.getElementById("updateProgressSection");
+const updateProgressBar = document.getElementById("updateProgressBar");
+const updateProgressText = document.getElementById("updateProgressText");
+
+const updateActionSection = document.getElementById("updateActionSection");
+const updateLaterButton = document.getElementById("updateLaterButton");
+const updateInstallButton = document.getElementById("updateInstallButton");
+const closeUpdateNotification = document.getElementById("closeUpdateNotification");
+
+// Show notification
+function showUpdateNotification() {
+    updateNotification?.classList.remove("hidden");
+}
+
+// Hide notification
+function hideUpdateNotification() {
+    updateNotification?.classList.add("hidden");
+}
+
+// Update available
+window.visionUpdater?.onUpdateAvailable((data) => {
+    updateTitle.textContent = "New Update Available!";
+
+    updateDescription.textContent =
+        `Vision Center version ${data.version} is available. Downloading automatically...`;
+
+    updateProgressSection.classList.remove("hidden");
+    updateActionSection.classList.remove("hidden");
+
+    updateProgressBar.style.width = "0%";
+    updateProgressText.textContent = "0%";
+
+    updateLaterButton.classList.remove("hidden");
+    updateInstallButton.classList.add("hidden");
+
+    showUpdateNotification();
+});
+
+// Download progress
+window.visionUpdater?.onDownloadProgress((data) => {
+    const percent = Math.max(0, Math.min(100, Math.round(data.percent)));
+
+    updateTitle.textContent = "Downloading Update";
+
+    updateDescription.textContent =
+        "Please wait while Vision Center downloads the latest version.";
+
+    updateProgressSection.classList.remove("hidden");
+
+    updateProgressBar.style.width = `${percent}%`;
+    updateProgressText.textContent = `${percent}%`;
+
+    showUpdateNotification();
+});
+
+// Update downloaded
+window.visionUpdater?.onUpdateDownloaded((data) => {
+    updateTitle.textContent = "Update Ready to Install!";
+
+    updateDescription.textContent =
+        `Vision Center version ${data.version} has been downloaded successfully. Restart the app to install it.`;
+
+    updateProgressSection.classList.add("hidden");
+
+    updateInstallButton.classList.remove("hidden");
+    updateLaterButton.classList.remove("hidden");
+
+    showUpdateNotification();
+});
+
+// Update error
+window.visionUpdater?.onUpdateError((message) => {
+    updateTitle.textContent = "Update Unavailable";
+
+    updateDescription.textContent =
+        "We couldn't download the update. Please try again later.";
+
+    updateProgressSection.classList.add("hidden");
+    updateInstallButton.classList.add("hidden");
+    updateLaterButton.classList.remove("hidden");
+
+    console.error("Vision Center update error:", message);
+
+    showUpdateNotification();
+});
+
+// Later button
+updateLaterButton?.addEventListener("click", () => {
+    hideUpdateNotification();
+});
+
+// Close button
+closeUpdateNotification?.addEventListener("click", () => {
+    hideUpdateNotification();
+});
+
+// Restart and install button
+updateInstallButton?.addEventListener("click", () => {
+    updateInstallButton.disabled = true;
+    updateInstallButton.textContent = "Restarting...";
+
+    window.visionUpdater?.installUpdate();
+});
