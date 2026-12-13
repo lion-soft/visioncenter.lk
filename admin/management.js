@@ -63,6 +63,7 @@ const customerCol = collection(db, "customers");
 const orderCol = collection(db, "orders");
 const paymentCol = collection(db, "payments");
 const productCol = collection(db, "products");
+const labCol = collection(db, "labs");
 
 // ======================================
 // LOGIN
@@ -178,6 +179,502 @@ function isToday(timestamp) {
     date.getDate() === today.getDate()
   );
 }
+
+// ================= LAB MANAGEMENT =================
+
+let labs = [];
+let editingLabId = null;
+
+const labForm = document.getElementById("labForm");
+const labsTable = document.getElementById("labsTable");
+const labSearch = document.getElementById("labSearch");
+const showLabFormBtn = document.getElementById("showLabForm");
+
+async function loadLabs() {
+  try {
+    labsTable.innerHTML = "Loading labs...";
+
+    const snapshot = await getDocs(labCol);
+
+    labs = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    renderLabs();
+
+  } catch (error) {
+    console.error("Load labs error:", error);
+
+    labsTable.innerHTML =
+      "Unable to load labs. Please check Firestore permissions.";
+  }
+}
+
+
+// ================= LENS ORDER MANAGEMENT =================
+
+const lensOrderCol = collection(db, "lensOrders");
+
+const lensOrderForm = document.getElementById("lensOrderForm");
+const lensLabSelect = document.getElementById("lensLabSelect");
+const lensOrdersTable = document.getElementById("lensOrdersTable");
+const showLensOrderFormBtn = document.getElementById("showLensOrderForm");
+const sendLensOrderWhatsAppBtn = document.getElementById("sendLensOrderWhatsApp");
+
+let lensOrders = [];
+
+// Load Labs into dropdown
+function populateLensLabs() {
+  lensLabSelect.innerHTML = `
+    <option value="">Select Lab</option>
+    ${labs.map(lab => `
+      <option value="${lab.id}">${esc(lab.labName || "")}</option>
+    `).join("")}
+  `;
+}
+
+
+// CUSTOMER SEARCH BY WA ID
+
+const lensCustomerSearch = document.getElementById("lensCustomerSearch");
+const lensCustomerSuggestions = document.getElementById("lensCustomerSuggestions");
+const lensCustomerRef = document.getElementById("lensCustomerRef");
+const lensCustomerId = document.getElementById("lensCustomerId");
+const lensCustomerName = document.getElementById("lensCustomerName");
+const lensCustomerInfo = document.getElementById("lensCustomerInfo");
+
+function populateLensCustomerSuggestions() {
+  lensCustomerSuggestions.innerHTML = customers.map(customer => `
+    <option value="${esc(customer.customerId || "")}">
+      ${esc(customer.name || "")}
+    </option>
+  `).join("");
+}
+
+lensCustomerSearch.addEventListener("input", () => {
+  const enteredId = lensCustomerSearch.value.trim().toLowerCase();
+
+  const customer = customers.find(item =>
+    String(item.customerId || "").trim().toLowerCase() === enteredId
+  );
+
+  if (customer) {
+    lensCustomerRef.value = customer.id;
+    lensCustomerId.value = customer.customerId || "";
+    lensCustomerName.value = customer.name || "";
+
+
+    const customerInitials = (customer.name || "VC")
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map(word => word.charAt(0).toUpperCase())
+      .join("");
+
+
+    lensCustomerInfo.innerHTML = `
+  <div class="lens-customer-selected">
+    <span class="selected-label">Selected:</span>
+    <strong>${esc(customer.name || "")}</strong>
+    <span class="selected-separator">·</span>
+    <span>${esc(customer.phone || "-")}</span>
+  </div>
+`;
+
+
+  } else {
+    lensCustomerRef.value = "";
+    lensCustomerId.value = "";
+    lensCustomerName.value = "";
+
+    lensCustomerInfo.innerHTML = enteredId
+      ? '<span style="color:#dc2626;">Customer not found. Check WA ID.</span>'
+      : "";
+  }
+});
+
+
+// Load Lens Orders
+async function loadLensOrders() {
+  try {
+    lensOrdersTable.innerHTML = "Loading orders...";
+
+    const snapshot = await getDocs(lensOrderCol);
+
+    lensOrders = snapshot.docs.map(item => ({
+      id: item.id,
+      ...item.data()
+    }));
+
+    renderLensOrders();
+
+  } catch (error) {
+    console.error("Load lens orders error:", error);
+    lensOrdersTable.innerHTML = "Unable to load lens orders.";
+  }
+}
+
+// Render Orders
+function renderLensOrders() {
+  if (!lensOrders.length) {
+    lensOrdersTable.innerHTML = "<p>No lens orders found.</p>";
+    return;
+  }
+
+  lensOrdersTable.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Order No.</th>
+          <th>Customer</th>
+          <th>Lab</th>
+          <th>Lens Type</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${lensOrders.map(order => `
+          <tr>
+            <td>${esc(order.invoiceNo || "")}</td>
+            <td>${esc(order.customerName || "")}</td>
+            <td>${esc(order.labName || "")}</td>
+            <td>${esc(order.lensType || "")}</td>
+            <td>
+              <button type="button" class="small-btn"
+                data-send-lens-order="${order.id}">
+                WhatsApp
+              </button>
+            </td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+// Open Form
+showLensOrderFormBtn.addEventListener("click", async () => {
+  await loadLabs();
+  populateLensLabs();
+
+  lensOrderForm.reset();
+  lensOrderForm.hidden = false;
+});
+
+// Cancel Form
+document.querySelector('[data-cancel="lensOrderForm"]')
+  .addEventListener("click", () => {
+    lensOrderForm.reset();
+    lensOrderForm.hidden = true;
+  });
+
+// Read Form Data
+function getLensOrderData() {
+  const form = lensOrderForm;
+
+  const selectedLab = labs.find(
+    lab => lab.id === form.elements.labId.value
+  );
+
+  return {
+    labId: form.elements.labId.value,
+    labName: selectedLab?.labName || "",
+    labWhatsapp: selectedLab?.whatsapp || "",
+
+    invoiceNo: form.elements.invoiceNo.value.trim(),
+    customerRef: lensCustomerRef.value,
+    customerId: lensCustomerId.value,
+    customerName: lensCustomerName.value,
+
+    rightSph: form.elements.rightSph.value.trim(),
+    rightCyl: form.elements.rightCyl.value.trim(),
+    rightAxis: form.elements.rightAxis.value.trim(),
+    rightAdd: form.elements.rightAdd.value.trim(),
+
+    leftSph: form.elements.leftSph.value.trim(),
+    leftCyl: form.elements.leftCyl.value.trim(),
+    leftAxis: form.elements.leftAxis.value.trim(),
+    leftAdd: form.elements.leftAdd.value.trim(),
+
+    lensType: form.elements.lensType.value.trim(),
+    notes: form.elements.notes.value.trim()
+  };
+}
+
+populateLensCustomerSuggestions();
+
+// Create WhatsApp Message
+
+function createLensWhatsAppMessage(order) {
+  return `
+*VISION CENTER - LENS ORDER*
+
+*Order No:* ${order.invoiceNo}
+
+*PRESCRIPTION DETAILS*
+
+R) ${order.rightSph || "-"} ${order.rightCyl || "-"} X${order.rightAxis || "-"}
+       Add ${order.rightAdd || "-"} 
+
+L) ${order.leftSph || "-"} ${order.leftCyl || "-"} X${order.leftAxis || "-"}
+       Add ${order.leftAdd || "-"}
+
+
+*Lens Type:* ${order.lensType}
+
+*Special Notes:*
+${order.notes || "None"}
+
+Thank you.
+*VISION CENTER*
+`.trim();
+}
+
+// Open WhatsApp
+
+function sendLensOrderToWhatsApp(order) {
+  let phone = String(order.labWhatsapp || "").replace(/\D/g, "");
+
+  if (phone.startsWith("0")) {
+    phone = "94" + phone.substring(1);
+  } else if (phone.length === 9) {
+    phone = "94" + phone;
+  }
+
+  const message = createLensWhatsAppMessage(order);
+
+  console.log("WhatsApp Phone:", phone);
+  console.log("WhatsApp Message:", message);
+
+  const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+
+  window.open(url, "_blank");
+}
+
+
+// Save Lens Order
+lensOrderForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const order = getLensOrderData();
+
+  if (!order.labId || !order.labWhatsapp) {
+    alert("Please select a Lab with a WhatsApp number.");
+    return;
+  }
+
+  if (
+    !order.invoiceNo ||
+    !order.customerRef ||
+    !order.customerId ||
+    !order.customerName ||
+    !order.lensType
+  ) {
+    alert("Please select a valid customer using WA ID.");
+    return;
+  }
+
+  try {
+    await addDoc(lensOrderCol, {
+      ...order,
+      createdAt: serverTimestamp()
+    });
+
+    alert("Lens order saved successfully!");
+
+    lensOrderForm.reset();
+    lensOrderForm.hidden = true;
+
+    await loadLensOrders();
+
+  } catch (error) {
+    console.error("Save lens order error:", error);
+    alert("Unable to save lens order. Check Firestore permissions.");
+  }
+});
+
+// Send current Form via WhatsApp
+sendLensOrderWhatsAppBtn.addEventListener("click", () => {
+  if (!lensOrderForm.reportValidity()) return;
+
+  const order = getLensOrderData();
+
+  if (!order.labId || !order.labWhatsapp) {
+    alert("Please select a Lab with a WhatsApp number.");
+    return;
+  }
+
+  sendLensOrderToWhatsApp(order);
+});
+
+// Send an already saved order
+lensOrdersTable.addEventListener("click", (e) => {
+  const orderId = e.target.dataset.sendLensOrder;
+
+  if (!orderId) return;
+
+  const order = lensOrders.find(item => item.id === orderId);
+
+  if (order) {
+    sendLensOrderToWhatsApp(order);
+  }
+});
+
+// Load when opening Lens Orders
+document.querySelector('[data-view="lensOrders"]')
+  .addEventListener("click", async () => {
+    await loadLabs();
+    populateLensLabs();
+    await loadLensOrders();
+  });
+
+
+function renderLabs() {
+  const search = (labSearch.value || "").toLowerCase();
+
+  const filtered = labs.filter(lab =>
+    (lab.labName || "").toLowerCase().includes(search) ||
+    (lab.whatsapp || "").toLowerCase().includes(search)
+  );
+
+  if (!filtered.length) {
+    labsTable.innerHTML = "<p>No labs found.</p>";
+    return;
+  }
+
+  labsTable.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>Lab Name</th>
+          <th>Contact Person</th>
+          <th>WhatsApp</th>
+          <th>Address</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        ${filtered.map(lab => `
+          <tr>
+            <td>${esc(lab.labName || "")}</td>
+            <td>${esc(lab.contactPerson || "-")}</td>
+            <td>${esc(lab.whatsapp || "")}</td>
+            <td>${esc(lab.address || "-")}</td>
+            <td>
+              <button class="small-btn"
+                data-edit-lab="${lab.id}">Edit</button>
+
+              <button class="small-btn"
+                data-delete-lab="${lab.id}">Delete</button>
+            </td>
+          </tr>
+        `).join("")}
+      </tbody>
+    </table>
+  `;
+}
+
+// OPEN FORM
+showLabFormBtn.addEventListener("click", () => {
+  editingLabId = null;
+  labForm.reset();
+  labForm.hidden = false;
+});
+
+// CANCEL FORM
+document.querySelector('[data-cancel="labForm"]')
+  .addEventListener("click", () => {
+    labForm.reset();
+    labForm.hidden = true;
+    editingLabId = null;
+  });
+
+// SAVE LAB
+labForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const data = {
+    labName: labForm.elements.labName.value.trim(),
+    contactPerson: labForm.elements.contactPerson.value.trim(),
+    whatsapp: labForm.elements.whatsapp.value.replace(/\D/g, ""),
+    address: labForm.elements.address.value.trim(),
+    notes: labForm.elements.notes.value.trim(),
+    updatedAt: serverTimestamp()
+  };
+
+  if (!data.labName || !data.whatsapp) {
+    alert("Please enter Lab Name and WhatsApp Number.");
+    return;
+  }
+
+  try {
+    if (editingLabId) {
+      await updateDoc(doc(db, "labs", editingLabId), data);
+    } else {
+      data.createdAt = serverTimestamp();
+      await addDoc(labCol, data);
+    }
+
+    alert("Lab saved successfully!");
+
+    labForm.reset();
+    labForm.hidden = true;
+    editingLabId = null;
+
+    await loadLabs();
+
+  } catch (error) {
+    console.error("Save lab error:", error);
+    alert("Unable to save lab. Check Firestore permissions.");
+  }
+});
+
+// EDIT / DELETE LAB
+labsTable.addEventListener("click", async (e) => {
+
+  const editId = e.target.dataset.editLab;
+  const deleteId = e.target.dataset.deleteLab;
+
+  if (editId) {
+    const lab = labs.find(item => item.id === editId);
+    if (!lab) return;
+
+    editingLabId = editId;
+
+    labForm.elements.labName.value = lab.labName || "";
+    labForm.elements.contactPerson.value = lab.contactPerson || "";
+    labForm.elements.whatsapp.value = lab.whatsapp || "";
+    labForm.elements.address.value = lab.address || "";
+    labForm.elements.notes.value = lab.notes || "";
+
+    labForm.hidden = false;
+    labForm.scrollIntoView({ behavior: "smooth" });
+  }
+
+  if (deleteId) {
+    const confirmed = confirm("Are you sure you want to delete this lab?");
+    if (!confirmed) return;
+
+    try {
+      await deleteDoc(doc(db, "labs", deleteId));
+      await loadLabs();
+      alert("Lab deleted successfully!");
+
+    } catch (error) {
+      console.error("Delete lab error:", error);
+      alert("Unable to delete lab.");
+    }
+  }
+});
+
+// SEARCH
+labSearch.addEventListener("input", renderLabs);
+
+// LOAD WHEN OPENING LAB MANAGEMENT
+document.querySelector('[data-view="labs"]')
+  .addEventListener("click", loadLabs);
 
 function renderAll() {
   // Total Customers - All customers
@@ -385,11 +882,11 @@ function renderCustomers() {
     });
 
   $("#customersTable").querySelectorAll("[data-customer-reminder]")
-  .forEach(button => {
-    button.onclick = () => {
-      openDoctorReminder(button.dataset.customerReminder);
-    };
-  });
+    .forEach(button => {
+      button.onclick = () => {
+        openDoctorReminder(button.dataset.customerReminder);
+      };
+    });
 }
 
 // ======================================

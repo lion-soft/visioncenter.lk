@@ -2597,3 +2597,170 @@ tbody tr:last-child td {
     font-size: 8px;
   }
 }
+
+
+/* PREMIUM LENS ORDER CUSTOMER CARD */
+
+.lens-customer-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 17px 20px;
+  margin-top: 12px;
+  background: linear-gradient(120deg, #eef3ff, #f8faff);
+  border: 1px solid #dce5ff;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(30, 55, 120, 0.06);
+  position: relative;
+  overflow: hidden;
+}
+
+.lens-customer-avatar {
+  width: 52px;
+  height: 52px;
+  min-width: 52px;
+  border-radius: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #365bdc, #7188f5);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 800;
+  box-shadow: 0 5px 12px rgba(54, 91, 220, 0.22);
+}
+
+.lens-customer-details {
+  flex: 1;
+  min-width: 0;
+}
+
+.lens-customer-name {
+  font-size: 16px;
+  font-weight: 800;
+  color: #182653;
+  margin-bottom: 11px;
+}
+
+.lens-customer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.lens-customer-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lens-customer-label {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  color: #7885a6;
+}
+
+.lens-customer-value {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #344775;
+}
+
+.lens-customer-icon {
+  color: #4566dc;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.lens-customer-verified {
+  width: 27px;
+  height: 27px;
+  min-width: 27px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #dce8ff;
+  color: #315bd5;
+  font-weight: 900;
+}
+
+@media (max-width: 600px) {
+  .lens-customer-card {
+    padding: 14px;
+    gap: 12px;
+  }
+
+  .lens-customer-meta {
+    gap: 12px;
+  }
+
+  .lens-customer-name {
+    font-size: 14px;
+  }
+}
+
+/* Lens Order - Selected Customer Style */
+
+.lens-customer-selected {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+  padding-left: 1px;
+  color: #16804b;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.lens-customer-selected .selected-label {
+  font-weight: 800;
+}
+
+.lens-customer-selected strong {
+  color: #16804b;
+  font-weight: 800;
+}
+
+.lens-customer-selected .selected-separator {
+  color: #8a9a91;
+  padding: 0 2px;
+}
+
+
+
+/* LENS EYE FIELDS - FOUR COLUMNS */
+
+.lens-eye-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 18px;
+}
+
+.lens-eye-row h3 {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.lens-eye-row label {
+  min-width: 0;
+}
+
+.lens-eye-row input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 600px) {
+  .lens-eye-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -55,6 +55,8 @@
         <button type="button" class="nav" data-view="orders">▤ <span>Orders</span></button>
         <button type="button" class="nav" data-view="payments">＄ <span>Payments</span></button>
         <button type="button" class="nav" data-view="products">◈ <span>Products</span></button>
+        <button type="button" class="nav" data-view="labs">♧ <span>Lab Management</span></button>
+        <button type="button" class="nav" data-view="lensOrders">◈ <span>Lens Orders</span></button>
         <button type="button" class="nav" data-view="about">ⓘ <span>About</span></button>
       </nav>
       <button type="button" id="logoutBtn" class="logout">Sign out ↗</button>
@@ -375,6 +377,196 @@
             <p>Loading products…</p>
           </div>
         </div>
+      </section>
+
+
+      <!-- LAB MANAGEMENT -->
+      <section id="labsView" class="view" hidden>
+
+        <div class="toolbar">
+          <input type="text" id="labSearch" placeholder="Search lab name or WhatsApp number">
+
+          <button type="button" id="showLabForm" class="primary">
+            + Add New Lab
+          </button>
+        </div>
+
+        <!-- ADD / EDIT LAB FORM -->
+        <form id="labForm" class="panel form-grid" hidden>
+
+          <h2 class="full">Lab Details</h2>
+
+          <label>
+            Lab Name
+            <input type="text" name="labName" placeholder="Enter Lab Name" required>
+          </label>
+
+          <label>
+            Contact Person
+            <input type="text" name="contactPerson" placeholder="Contact Person Name">
+          </label>
+
+          <label>
+            WhatsApp Number
+            <input type="tel" name="whatsapp" placeholder="947XXXXXXXX" required>
+          </label>
+
+          <label>
+            Address
+            <input type="text" name="address" placeholder="Enter Lab Address">
+          </label>
+
+          <label class="full">
+            Notes
+            <textarea name="notes" rows="3" placeholder="Additional information..."></textarea>
+          </label>
+
+          <div class="full actions">
+            <button type="submit" class="primary">
+              Save Lab
+            </button>
+
+            <button type="button" class="secondary" data-cancel="labForm">
+              Cancel
+            </button>
+          </div>
+
+          <p id="labMessage" class="message full"></p>
+
+        </form>
+
+        <!-- LAB LIST -->
+        <div class="panel">
+
+          <div class="panel-head">
+            <h2>Registered Labs</h2>
+          </div>
+
+          <div id="labsTable" class="table-wrap"></div>
+
+        </div>
+
+      </section>
+
+
+
+
+      <!-- LENS ORDERS -->
+      <section id="lensOrdersView" class="view" hidden>
+
+        <div class="toolbar">
+          <button type="button" id="showLensOrderForm" class="primary">
+            + Create Lens Order
+          </button>
+        </div>
+
+        <form id="lensOrderForm" class="panel form-grid" hidden>
+
+          <h2 class="full">New Lens Order</h2>
+
+          <label>
+            Select Lab
+            <select name="labId" id="lensLabSelect" required>
+              <option value="">Select Lab</option>
+            </select>
+          </label>
+
+          <label>
+            Order Number
+            <input name="invoiceNo" required placeholder="Enter Order Number">
+          </label>
+
+
+          <label class="full">
+            Search Customer by WA ID
+
+            <input type="text" id="lensCustomerSearch" list="lensCustomerSuggestions" placeholder="Enter Customer WA ID"
+              autocomplete="off" required>
+
+            <datalist id="lensCustomerSuggestions"></datalist>
+
+            <input type="hidden" name="customerRef" id="lensCustomerRef">
+            <input type="hidden" name="customerId" id="lensCustomerId">
+            <input type="hidden" name="customerName" id="lensCustomerName">
+
+            <div id="lensCustomerInfo" style="margin-top:8px;"></div>
+          </label>
+
+
+          <!-- RIGHT EYE -->
+          <div class="full lens-eye-row">
+            <h3>Right Eye (R)</h3>
+
+            <label>SPH
+              <input name="rightSph" placeholder="0.00">
+            </label>
+
+            <label>CYL
+              <input name="rightCyl" placeholder="0.00">
+            </label>
+
+            <label>AXIS
+              <input name="rightAxis" placeholder="0">
+            </label>
+
+            <label>ADD
+              <input name="rightAdd" placeholder="+0.00">
+            </label>
+          </div>
+
+          <!-- LEFT EYE -->
+          <div class="full lens-eye-row">
+            <h3>Left Eye (L)</h3>
+
+            <label>SPH
+              <input name="leftSph" placeholder="0.00">
+            </label>
+
+            <label>CYL
+              <input name="leftCyl" placeholder="0.00">
+            </label>
+
+            <label>AXIS
+              <input name="leftAxis" placeholder="0">
+            </label>
+
+            <label>ADD
+              <input name="leftAdd" placeholder="+0.00">
+            </label>
+          </div>
+
+
+          <label>
+            Lens Type
+            <input name="lensType" required placeholder="Single Vision / Progressive">
+          </label>
+
+          <label class="full">
+            Special Notes
+            <textarea name="notes" rows="3" placeholder="Additional instructions..."></textarea>
+          </label>
+
+          <div class="full actions">
+            <button type="submit" class="primary">Save Lens Order</button>
+            <button type="button" id="sendLensOrderWhatsApp" class="secondary">
+              Send via WhatsApp
+            </button>
+            <button type="button" data-cancel="lensOrderForm" class="secondary">
+              Cancel
+            </button>
+          </div>
+
+          <p id="lensOrderMessage" class="message full"></p>
+
+        </form>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Lens Orders</h2>
+          </div>
+          <div id="lensOrdersTable" class="table-wrap"></div>
+        </div>
+
       </section>
 
 
