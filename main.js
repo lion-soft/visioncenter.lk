@@ -1,6 +1,9 @@
 
 const { app, BrowserWindow, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
+const log = require("electron-log");
+
+log.transports.file.level = "info";
 const express = require("express");
 const path = require("path");
 
@@ -20,37 +23,38 @@ function setupAutoUpdater() {
     return;
   }
 
+  autoUpdater.logger = log;
+  autoUpdater.logger.transports.file.level = "info";
+
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
 
   autoUpdater.on("checking-for-update", () => {
-    console.log("Checking for updates...");
+    log.info("Checking for updates...");
   });
 
   autoUpdater.on("update-available", (info) => {
-    console.log("New update available:", info.version);
+    log.info("New update available:", info.version);
   });
 
   autoUpdater.on("update-not-available", () => {
-    console.log("Application is up to date.");
+    log.info("Application is up to date.");
   });
 
   autoUpdater.on("download-progress", (progress) => {
-    console.log(
-      `Downloading update: ${Math.round(progress.percent)}%`
-    );
+    log.info(`Downloading update: ${Math.round(progress.percent)}%`);
   });
 
   autoUpdater.on("update-downloaded", (info) => {
-    console.log("Update downloaded:", info.version);
+    log.info("Update downloaded:", info.version);
   });
 
   autoUpdater.on("error", (error) => {
-    console.error("Auto update error:", error.message);
+    log.error("Auto update error:", error);
   });
 
   autoUpdater.checkForUpdatesAndNotify().catch((error) => {
-    console.error("Update check failed:", error.message);
+    log.error("Update check failed:", error);
   });
 }
 
