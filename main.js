@@ -1,5 +1,6 @@
 
 const { app, BrowserWindow, shell } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const express = require("express");
 const path = require("path");
 
@@ -12,6 +13,46 @@ server.use(express.static(__dirname));
 
 let mainWindow;
 let httpServer;
+
+
+function setupAutoUpdater() {
+  if (!app.isPackaged) {
+    return;
+  }
+
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
+  autoUpdater.on("checking-for-update", () => {
+    console.log("Checking for updates...");
+  });
+
+  autoUpdater.on("update-available", (info) => {
+    console.log("New update available:", info.version);
+  });
+
+  autoUpdater.on("update-not-available", () => {
+    console.log("Application is up to date.");
+  });
+
+  autoUpdater.on("download-progress", (progress) => {
+    console.log(
+      `Downloading update: ${Math.round(progress.percent)}%`
+    );
+  });
+
+  autoUpdater.on("update-downloaded", (info) => {
+    console.log("Update downloaded:", info.version);
+  });
+
+  autoUpdater.on("error", (error) => {
+    console.error("Auto update error:", error.message);
+  });
+
+  autoUpdater.checkForUpdatesAndNotify().catch((error) => {
+    console.error("Update check failed:", error.message);
+  });
+}
 
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -43,6 +84,7 @@ function createWindow() {
 app.whenReady().then(() => {
   httpServer = server.listen(PORT, "127.0.0.1", () => {
     createWindow();
+    setupAutoUpdater();
   });
 });
 
