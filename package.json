@@ -1,6 +1,6 @@
 {
   "name": "vision-center-desktop",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Vision Center Management System - Developed by Lion Soft",
   "main": "main.js",
   "scripts": {
@@ -65,7 +65,8 @@
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico",
       "installerHeader": "build/installer-header.bmp",
-      "installerSidebar": "build/installer-sidebar.bmp"
+      "installerSidebar": "build/installer-sidebar.bmp",
+      "include": "build/installer.nsh"
     }
   },
   "allowScripts": {
