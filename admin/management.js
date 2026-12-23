@@ -322,6 +322,17 @@ function renderLensOrders() {
     return;
   }
 
+  const prescriptionLine = (eye, order) => {
+    const values = [
+      `SPH: ${order[`${eye}Sph`] || "-"}`,
+      `CYL: ${order[`${eye}Cyl`] || "-"}`,
+      `AXIS: ${order[`${eye}Axis`] || "-"}`,
+      `ADD: ${order[`${eye}Add`] || "-"}`
+    ];
+
+    return values.map(esc).join(" | ");
+  };
+
   lensOrdersTable.innerHTML = `
     <table>
       <thead>
@@ -329,20 +340,29 @@ function renderLensOrders() {
           <th>Order No.</th>
           <th>Customer</th>
           <th>Lab</th>
+          <th>Prescription</th>
           <th>Lens Type</th>
           <th>Action</th>
         </tr>
       </thead>
+
       <tbody>
         ${lensOrders.map(order => `
           <tr>
             <td>${esc(order.invoiceNo || "")}</td>
             <td>${esc(order.customerName || "")}</td>
             <td>${esc(order.labName || "")}</td>
+
+            <td>
+              <div><strong>R:</strong> ${prescriptionLine("right", order)}</div>
+              <div><strong>L:</strong> ${prescriptionLine("left", order)}</div>
+            </td>
+
             <td>${esc(order.lensType || "")}</td>
+
             <td>
               <button type="button" class="small-btn"
-                data-send-lens-order="${order.id}">
+                data-send-lens-order="${esc(order.id)}">
                 WhatsApp
               </button>
             </td>
@@ -381,6 +401,7 @@ function getLensOrderData() {
     labId: form.elements.labId.value,
     labName: selectedLab?.labName || "",
     labWhatsapp: selectedLab?.whatsapp || "",
+    labWhatsappGroupLink: selectedLab?.whatsappGroupLink || "",
 
     invoiceNo: form.elements.invoiceNo.value.trim(),
     customerRef: lensCustomerRef.value,
@@ -434,6 +455,69 @@ Thank you.
 // Open WhatsApp
 
 function sendLensOrderToWhatsApp(order) {
+  const message = createLensWhatsAppMessage(order);
+  const groupLink = String(order.labWhatsappGroupLink || "").trim();
+
+  // GROUP WHATSAPP
+  if (groupLink) {
+    let groupUrl;
+
+    try {
+      groupUrl = new URL(groupLink);
+
+      if (
+        groupUrl.protocol !== "https:" ||
+        groupUrl.hostname !== "chat.whatsapp.com"
+      ) {
+        throw new Error("Invalid WhatsApp group link");
+      }
+    } catch (error) {
+      alert("Invalid WhatsApp Group Link. Please check Lab Management.");
+      return;
+    }
+
+    // Open WhatsApp Group
+    window.open(groupUrl.href, "_blank");
+
+    // Copy message
+    const copyMessage = async () => {
+      try {
+        if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(message);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = message;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+
+          document.body.appendChild(textarea);
+          textarea.select();
+
+          const copied = document.execCommand("copy");
+          textarea.remove();
+
+          if (!copied) {
+            throw new Error("Copy failed");
+          }
+        }
+
+        alert(
+          "WhatsApp Group opened!\n\n" +
+          "Lens Order message copied.\n\n" +
+          "Please paste the message in the group and send."
+        );
+
+      } catch (error) {
+        console.error("Copy message error:", error);
+        window.prompt("Copy this Lens Order message:", message);
+      }
+    };
+
+    copyMessage();
+    return;
+  }
+
+  // NORMAL WHATSAPP NUMBER (OTHER LABS)
   let phone = String(order.labWhatsapp || "").replace(/\D/g, "");
 
   if (phone.startsWith("0")) {
@@ -442,10 +526,10 @@ function sendLensOrderToWhatsApp(order) {
     phone = "94" + phone;
   }
 
-  const message = createLensWhatsAppMessage(order);
-
-  console.log("WhatsApp Phone:", phone);
-  console.log("WhatsApp Message:", message);
+  if (!phone) {
+    alert("This lab has no WhatsApp number or group link.");
+    return;
+  }
 
   const url = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 
@@ -599,6 +683,7 @@ labForm.addEventListener("submit", async (e) => {
     labName: labForm.elements.labName.value.trim(),
     contactPerson: labForm.elements.contactPerson.value.trim(),
     whatsapp: labForm.elements.whatsapp.value.replace(/\D/g, ""),
+    whatsappGroupLink: labForm.elements.whatsappGroupLink.value.trim(),
     address: labForm.elements.address.value.trim(),
     notes: labForm.elements.notes.value.trim(),
     updatedAt: serverTimestamp()
@@ -646,6 +731,7 @@ labsTable.addEventListener("click", async (e) => {
     labForm.elements.labName.value = lab.labName || "";
     labForm.elements.contactPerson.value = lab.contactPerson || "";
     labForm.elements.whatsapp.value = lab.whatsapp || "";
+    labForm.elements.whatsappGroupLink.value = lab.whatsappGroupLink || "";
     labForm.elements.address.value = lab.address || "";
     labForm.elements.notes.value = lab.notes || "";
 
@@ -2371,3 +2457,118 @@ async function deleteProduct(id) {
     say("#globalMessage", error.message);
   }
 }
+
+
+
+
+/* ========================================
+   LION SOFT CUSTOM AUTO UPDATE UI
+======================================== */
+
+const updateNotification = document.getElementById("updateNotification");
+const updateTitle = document.getElementById("updateTitle");
+const updateDescription = document.getElementById("updateDescription");
+
+const updateProgressSection = document.getElementById("updateProgressSection");
+const updateProgressBar = document.getElementById("updateProgressBar");
+const updateProgressText = document.getElementById("updateProgressText");
+
+const updateActionSection = document.getElementById("updateActionSection");
+const updateLaterButton = document.getElementById("updateLaterButton");
+const updateInstallButton = document.getElementById("updateInstallButton");
+const closeUpdateNotification = document.getElementById("closeUpdateNotification");
+
+// Show notification
+function showUpdateNotification() {
+  updateNotification?.classList.remove("hidden");
+}
+
+// Hide notification
+function hideUpdateNotification() {
+  updateNotification?.classList.add("hidden");
+}
+
+// Update available
+window.visionUpdater?.onUpdateAvailable((data) => {
+  updateTitle.textContent = "New Update Available!";
+
+  updateDescription.textContent =
+    `Vision Center version ${data.version} is available. Downloading automatically...`;
+
+  updateProgressSection.classList.remove("hidden");
+  updateActionSection.classList.remove("hidden");
+
+  updateProgressBar.style.width = "0%";
+  updateProgressText.textContent = "0%";
+
+  updateLaterButton.classList.remove("hidden");
+  updateInstallButton.classList.add("hidden");
+
+  showUpdateNotification();
+});
+
+// Download progress
+window.visionUpdater?.onDownloadProgress((data) => {
+  const percent = Math.max(0, Math.min(100, Math.round(data.percent)));
+
+  updateTitle.textContent = "Downloading Update";
+
+  updateDescription.textContent =
+    "Please wait while Vision Center downloads the latest version.";
+
+  updateProgressSection.classList.remove("hidden");
+
+  updateProgressBar.style.width = `${percent}%`;
+  updateProgressText.textContent = `${percent}%`;
+
+  showUpdateNotification();
+});
+
+// Update downloaded
+window.visionUpdater?.onUpdateDownloaded((data) => {
+  updateTitle.textContent = "Update Ready to Install!";
+
+  updateDescription.textContent =
+    `Vision Center version ${data.version} has been downloaded successfully. Restart the app to install it.`;
+
+  updateProgressSection.classList.add("hidden");
+
+  updateInstallButton.classList.remove("hidden");
+  updateLaterButton.classList.remove("hidden");
+
+  showUpdateNotification();
+});
+
+// Update error
+window.visionUpdater?.onUpdateError((message) => {
+  updateTitle.textContent = "Update Unavailable";
+
+  updateDescription.textContent =
+    "We couldn't download the update. Please try again later.";
+
+  updateProgressSection.classList.add("hidden");
+  updateInstallButton.classList.add("hidden");
+  updateLaterButton.classList.remove("hidden");
+
+  console.error("Vision Center update error:", message);
+
+  showUpdateNotification();
+});
+
+// Later button
+updateLaterButton?.addEventListener("click", () => {
+  hideUpdateNotification();
+});
+
+// Close button
+closeUpdateNotification?.addEventListener("click", () => {
+  hideUpdateNotification();
+});
+
+// Restart and install button
+updateInstallButton?.addEventListener("click", () => {
+  updateInstallButton.disabled = true;
+  updateInstallButton.textContent = "Restarting...";
+
+  window.visionUpdater?.installUpdate();
+});
