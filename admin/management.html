@@ -1,16 +1,40 @@
 <!doctype html>
 <html lang="en">
 
+
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Management | Vision Center</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <meta http-equiv="Content-Security-Policy" content="
+        default-src 'self';
+        script-src 'self' https://www.gstatic.com;
+        style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
+        font-src 'self' https://fonts.gstatic.com data:;
+        img-src 'self' data: blob: https:;
+        connect-src 'self'
+            http://127.0.0.1:3175
+            https://www.gstatic.com
+            https://*.googleapis.com
+            https://*.firebaseio.com
+            https://*.firebaseapp.com
+            https://firebasestorage.googleapis.com
+            https://api.cloudinary.com
+            https://res.cloudinary.com;
+        object-src 'none';
+        base-uri 'self';
+    ">
+
+  <title>Vision Center | Lion Soft v1.0.5</title>
+
   <link rel="icon" href="../images/favicon.png">
   <link rel="stylesheet" href="management.css">
+
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Sora:wght@600;700;800&display=swap"
     rel="stylesheet">
 </head>
+
 
 <body>
 
@@ -410,6 +434,13 @@
             WhatsApp Number
             <input type="tel" name="whatsapp" placeholder="947XXXXXXXX" required>
           </label>
+          <label class="full">
+            WhatsApp Group Link (Optional)
+            <input type="url" name="whatsappGroupLink" placeholder="https://chat.whatsapp.com/...">
+            <small class="field-help">
+              Add the WhatsApp group invite link for this lab only.
+            </small>
+          </label>
 
           <label>
             Address
@@ -698,6 +729,61 @@
 
     </main>
   </div>
+
+
+
+  <!-- Lion Soft Update Notification -->
+  <div id="updateNotification" class="update-notification hidden">
+
+    <div class="update-header">
+      <div class="update-icon">
+        <i class="fa-solid fa-cloud-arrow-down"></i>
+      </div>
+
+      <button id="closeUpdateNotification" class="update-close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="update-content">
+      <span class="update-label">LION SOFT UPDATE</span>
+
+      <h2 id="updateTitle">New Update Available!</h2>
+
+      <p id="updateDescription">
+        A new version of Vision Center is ready to download.
+      </p>
+
+      <div id="updateProgressSection" class="update-progress-section hidden">
+        <div class="update-progress-info">
+          <span>Downloading update</span>
+          <strong id="updateProgressText">0%</strong>
+        </div>
+
+        <div class="update-progress-track">
+          <div id="updateProgressBar" class="update-progress-bar"></div>
+        </div>
+      </div>
+
+      <div id="updateActionSection" class="update-actions">
+        <button id="updateLaterButton" class="update-later-btn">
+          Later
+        </button>
+
+        <button id="updateInstallButton" class="update-install-btn hidden">
+          <i class="fa-solid fa-rotate"></i>
+          Restart & Install
+        </button>
+      </div>
+    </div>
+
+    <div class="update-footer">
+      <span>Vision Center</span>
+      <span>Developed by <strong>Lion Soft</strong></span>
+    </div>
+
+  </div>
+
 
   <script type="module" src="management.js"></script>
 </body>
