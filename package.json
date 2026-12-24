@@ -1,6 +1,6 @@
 {
   "name": "vision-center-desktop",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Vision Center Management System - Developed by Lion Soft",
   "main": "main.js",
   "scripts": {
@@ -51,11 +51,12 @@
       "!.git"
     ],
     "win": {
-      "icon": "build/icon.ico",
-      "target": [
-        "nsis"
-      ]
-    },
+  "icon": "build/icon.ico",
+  "artifactName": "Vision-Center-Setup-${version}.${ext}",
+  "target": [
+    "nsis"
+  ]
+},
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
