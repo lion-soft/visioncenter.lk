@@ -2764,3 +2764,278 @@ tbody tr:last-child td {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+
+/* ========================================
+   LION SOFT UPDATE NOTIFICATION
+======================================== */
+
+.update-notification {
+    position: fixed;
+    right: 25px;
+    bottom: 25px;
+    width: 370px;
+    max-width: calc(100vw - 30px);
+    background: #0b192a;
+    border: 1px solid rgba(29, 157, 255, 0.25);
+    border-radius: 18px;
+    color: #ffffff;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+    z-index: 99999;
+    overflow: hidden;
+    animation: updateSlideIn 0.4s ease;
+}
+
+.update-notification.hidden {
+    display: none;
+}
+
+.update-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 20px 0;
+}
+
+.update-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 14px;
+    background: rgba(29, 157, 255, 0.13);
+    color: #1d9dff;
+    font-size: 22px;
+}
+
+.update-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.06);
+    color: #9caec2;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.update-close:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+}
+
+.update-content {
+    padding: 20px;
+}
+
+.update-label {
+    display: inline-block;
+    color: #1d9dff;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 9px;
+}
+
+.update-content h2 {
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0 0 9px;
+    color: #ffffff;
+}
+
+.update-content p {
+    color: #9caec2;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.update-progress-section {
+    margin-top: 22px;
+}
+
+.update-progress-section.hidden {
+    display: none;
+}
+
+.update-progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 12px;
+    color: #a9bbce;
+}
+
+.update-progress-info strong {
+    color: #1d9dff;
+}
+
+.update-progress-track {
+    width: 100%;
+    height: 7px;
+    background: #172b40;
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.update-progress-bar {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, #2868db, #1d9dff);
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+.update-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.update-actions button {
+    flex: 1;
+    min-height: 42px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.update-later-btn {
+    background: rgba(255, 255, 255, 0.06);
+    color: #c4d2e0;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.update-later-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.update-install-btn {
+    background: linear-gradient(135deg, #2868db, #1d9dff);
+    color: #ffffff;
+    border: none;
+}
+
+.update-install-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 7px 20px rgba(29, 157, 255, 0.25);
+}
+
+.update-install-btn.hidden {
+    display: none;
+}
+
+.update-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 13px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    background: rgba(0, 0, 0, 0.12);
+    color: #758ba3;
+    font-size: 10px;
+}
+
+.update-footer strong {
+    color: #1d9dff;
+}
+
+@keyframes updateSlideIn {
+    from {
+        opacity: 0;
+        transform: translateY(25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 480px) {
+    .update-notification {
+        right: 15px;
+        bottom: 15px;
+        width: calc(100vw - 30px);
+    }
+}
+
+
+
+/* Lens Prescription - Exactly Two Lines */
+#lensOrdersTable td:nth-child(4) > div {
+  display: block;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.8;
+  overflow: visible;
+}
+
+#lensOrdersTable td:nth-child(4) {
+  white-space: nowrap;
+}
+
+
+
+/* Lens Order Action Layout */
+#lensOrdersTable .lens-order-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+#lensOrdersTable .lens-order-actions button {
+  margin: 0;
+  white-space: nowrap;
+}
+
+#lensOrdersTable .lens-received-status {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #16834b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#lensOrdersTable .lens-received-status small {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* WhatsApp Button - Green */
+#lensOrdersTable button[data-send-lens-order] {
+  background: #25D366;
+  color: #ffffff;
+  border: 1px solid #25D366;
+  border-radius: 6px;
+  padding: 7px 11px;
+  font-weight: 600;
+}
+
+#lensOrdersTable button[data-send-lens-order]:hover {
+  background: #1DA851;
+  border-color: #1DA851;
+}
+
+/* Mark as Received Button - Red */
+#lensOrdersTable button[data-mark-lens-received] {
+  background: #dc3545;
+  color: #ffffff;
+  border: 1px solid #dc3545;
+  border-radius: 6px;
+  padding: 7px 11px;
+  font-weight: 600;
+}
+
+#lensOrdersTable button[data-mark-lens-received]:hover {
+  background: #bb2d3b;
+  border-color: #bb2d3b;
+}
