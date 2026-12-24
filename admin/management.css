@@ -2965,3 +2965,77 @@ tbody tr:last-child td {
         width: calc(100vw - 30px);
     }
 }
+
+
+
+/* Lens Prescription - Exactly Two Lines */
+#lensOrdersTable td:nth-child(4) > div {
+  display: block;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.8;
+  overflow: visible;
+}
+
+#lensOrdersTable td:nth-child(4) {
+  white-space: nowrap;
+}
+
+
+
+/* Lens Order Action Layout */
+#lensOrdersTable .lens-order-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+#lensOrdersTable .lens-order-actions button {
+  margin: 0;
+  white-space: nowrap;
+}
+
+#lensOrdersTable .lens-received-status {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #16834b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#lensOrdersTable .lens-received-status small {
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* WhatsApp Button - Green */
+#lensOrdersTable button[data-send-lens-order] {
+  background: #25D366;
+  color: #ffffff;
+  border: 1px solid #25D366;
+  border-radius: 6px;
+  padding: 7px 11px;
+  font-weight: 600;
+}
+
+#lensOrdersTable button[data-send-lens-order]:hover {
+  background: #1DA851;
+  border-color: #1DA851;
+}
+
+/* Mark as Received Button - Red */
+#lensOrdersTable button[data-mark-lens-received] {
+  background: #dc3545;
+  color: #ffffff;
+  border: 1px solid #dc3545;
+  border-radius: 6px;
+  padding: 7px 11px;
+  font-weight: 600;
+}
+
+#lensOrdersTable button[data-mark-lens-received]:hover {
+  background: #bb2d3b;
+  border-color: #bb2d3b;
+}
