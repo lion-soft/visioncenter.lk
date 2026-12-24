@@ -24,7 +24,8 @@ import {
   updateDoc,
   deleteDoc,
   doc,
-  writeBatch
+  writeBatch,
+  runTransaction
 } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-firestore.js";
 
 // ======================================
@@ -221,6 +222,7 @@ const lensLabSelect = document.getElementById("lensLabSelect");
 const lensOrdersTable = document.getElementById("lensOrdersTable");
 const showLensOrderFormBtn = document.getElementById("showLensOrderForm");
 const sendLensOrderWhatsAppBtn = document.getElementById("sendLensOrderWhatsApp");
+const lensOrderSearch = document.getElementById("lensOrderSearch");
 
 let lensOrders = [];
 
@@ -316,8 +318,15 @@ async function loadLensOrders() {
 }
 
 // Render Orders
+
 function renderLensOrders() {
-  if (!lensOrders.length) {
+  const searchValue = (lensOrderSearch?.value || "").trim().toLowerCase();
+
+  const filteredOrders = lensOrders.filter(order =>
+    String(order.invoiceNo || "").toLowerCase().includes(searchValue)
+  );
+
+  if (!filteredOrders.length) {
     lensOrdersTable.innerHTML = "<p>No lens orders found.</p>";
     return;
   }
@@ -331,6 +340,22 @@ function renderLensOrders() {
     ];
 
     return values.map(esc).join(" | ");
+  };
+
+  const formatLensReceivedDate = timestamp => {
+    if (!timestamp) return "";
+
+    const date = timestamp?.toDate
+      ? timestamp.toDate()
+      : new Date(timestamp);
+
+    if (Number.isNaN(date.getTime())) return "";
+
+    return date.toLocaleDateString("en-LK", {
+      day: "numeric",
+      month: "short",
+      year: "numeric"
+    });
   };
 
   lensOrdersTable.innerHTML = `
@@ -347,7 +372,7 @@ function renderLensOrders() {
       </thead>
 
       <tbody>
-        ${lensOrders.map(order => `
+        ${filteredOrders.map(order => `
           <tr>
             <td>${esc(order.invoiceNo || "")}</td>
             <td>${esc(order.customerName || "")}</td>
@@ -360,18 +385,76 @@ function renderLensOrders() {
 
             <td>${esc(order.lensType || "")}</td>
 
-            <td>
-              <button type="button" class="small-btn"
-                data-send-lens-order="${esc(order.id)}">
-                WhatsApp
-              </button>
-            </td>
+            
+<td>
+  <div class="lens-order-actions">
+    <button type="button" class="small-btn"
+      data-send-lens-order="${esc(order.id)}">
+      WhatsApp
+    </button>
+
+    ${order.receivedAt
+      ? `<div class="lens-received-status">
+            <span>✓</span> Lens Received
+            <small>${esc(formatLensReceivedDate(order.receivedAt))}</small>
+          </div>`
+      : `<button type="button" class="small-btn"
+            data-mark-lens-received="${esc(order.id)}">
+            Mark as Received
+          </button>`
+    }
+  </div>
+</td>
+
           </tr>
         `).join("")}
       </tbody>
     </table>
   `;
 }
+
+
+async function markLensOrderReceived(orderId, button) {
+  if (!currentUser || !ADMIN_UIDS.includes(currentUser.uid)) {
+    alert("You are not authorized.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const orderRef = doc(db, "lensOrders", orderId);
+
+    await runTransaction(db, async (transaction) => {
+      const orderSnapshot = await transaction.get(orderRef);
+
+      if (!orderSnapshot.exists()) {
+        throw new Error("Lens order not found.");
+      }
+
+      if (orderSnapshot.data().receivedAt) {
+        throw new Error("This lens order has already been marked as received.");
+      }
+
+      transaction.update(orderRef, {
+        receivedAt: serverTimestamp(),
+        receivedBy: currentUser.uid
+      });
+    });
+
+    await loadLensOrders();
+
+  } catch (error) {
+    console.error("Mark lens received error:", error);
+    alert(error.message || "Unable to update lens order.");
+
+    button.disabled = false;
+    button.textContent = "Mark as Received";
+  }
+}
+
+
 
 // Open Form
 showLensOrderFormBtn.addEventListener("click", async () => {
@@ -578,6 +661,8 @@ lensOrderForm.addEventListener("submit", async (e) => {
   }
 });
 
+
+
 // Send current Form via WhatsApp
 sendLensOrderWhatsAppBtn.addEventListener("click", () => {
   if (!lensOrderForm.reportValidity()) return;
@@ -593,17 +678,28 @@ sendLensOrderWhatsAppBtn.addEventListener("click", () => {
 });
 
 // Send an already saved order
-lensOrdersTable.addEventListener("click", (e) => {
-  const orderId = e.target.dataset.sendLensOrder;
 
-  if (!orderId) return;
+lensOrdersTable.addEventListener("click", async (e) => {
+  const button = e.target.closest("button");
+  if (!button) return;
 
-  const order = lensOrders.find(item => item.id === orderId);
+  const sendOrderId = button.dataset.sendLensOrder;
 
-  if (order) {
-    sendLensOrderToWhatsApp(order);
+  if (sendOrderId) {
+    const order = lensOrders.find(item => item.id === sendOrderId);
+    if (order) sendLensOrderToWhatsApp(order);
+    return;
+  }
+
+  const receivedOrderId = button.dataset.markLensReceived;
+
+  if (receivedOrderId) {
+    await markLensOrderReceived(receivedOrderId, button);
   }
 });
+
+lensOrderSearch?.addEventListener("input", renderLensOrders);
+
 
 // Load when opening Lens Orders
 document.querySelector('[data-view="lensOrders"]')
